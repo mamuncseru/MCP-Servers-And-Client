@@ -39,7 +39,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   symlinks, and absolute paths. Tools `read_file`, `write_file`, `list_directory`,
   `search_files`, `file_info`; `file://` resources for sandboxed reads; `--read-only`
   mode. Tests cover the escape attempts explicitly.
-- [ ] **Phase 4 — Client: multi-server discovery**: `ServerHub` launches each server as a
+- [x] **Phase 4 — Client: multi-server discovery**: `ServerHub` launches each server as a
   stdio subprocess, runs the handshake concurrently, and records what came back
   (protocol version, capabilities, serverInfo). Aggregates tools under namespaced names
   (`sqlite.query`), converts MCP JSON Schema → Anthropic tool schema, routes calls back
