@@ -50,7 +50,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   tool errors fed back as `is_error` results. Injectable model client
   (`AnthropicClient` live vs `ScriptedClient` offline). CLI: `ask`, `tools`, `resources`,
   `handshake`.
-- [ ] **Phase 6 — Offline demo**: end-to-end run against all three servers with a scripted
+- [x] **Phase 6 — Offline demo**: end-to-end run against all three servers with a scripted
   model and a seeded SQLite DB + fixture GitHub transport + temp sandbox — proves the
   whole pipeline with no API key and no network.
 - [ ] **Phase 7 — README + protocol docs**: the handshake documented with real captured
