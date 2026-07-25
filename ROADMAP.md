@@ -24,7 +24,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
 - [x] **Phase 0 — Scaffold**: git repo, `.venv` (python3.11), deps (`mcp`, `anthropic`,
   `httpx`, `pytest`), package skeleton, pytest config, and a smoke test that stands up a
   FastMCP server against an in-memory client session and asserts the handshake result.
-- [ ] **Phase 1 — SQLite server**: schema-as-resources (`schema://tables`,
+- [x] **Phase 1 — SQLite server**: schema-as-resources (`schema://tables`,
   `schema://table/{name}`, `schema://database`), tools `query` / `list_tables` /
   `describe_table` / `explain_query`. Read-only enforced in three layers: URI `mode=ro`
   connection, `PRAGMA query_only`, and a SQL gate that rejects anything but a single
