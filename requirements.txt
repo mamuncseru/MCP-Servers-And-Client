@@ -1,0 +1,5 @@
+mcp>=1.28
+anthropic>=0.120
+httpx>=0.28
+pytest>=8
+pytest-asyncio>=1.0
