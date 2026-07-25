@@ -29,7 +29,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   `describe_table` / `explain_query`. Read-only enforced in three layers: URI `mode=ro`
   connection, `PRAGMA query_only`, and a SQL gate that rejects anything but a single
   `SELECT`/`WITH` statement. Row and time caps. Offline tests incl. write attempts.
-- [ ] **Phase 2 — GitHub server**: tools for issues and PRs — `list_issues`, `get_issue`,
+- [x] **Phase 2 — GitHub server**: tools for issues and PRs — `list_issues`, `get_issue`,
   `create_issue`, `comment_on_issue`, `list_pull_requests`, `get_pull_request`,
   `get_pull_request_files`, `search_issues`. `GITHUB_TOKEN` auth, pagination, rate-limit
   surfacing, write tools gated behind an explicit `--allow-writes` flag. Injectable
