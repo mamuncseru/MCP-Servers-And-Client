@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import argparse
 import os
-from typing import Any, Iterable
+from typing import Any
 
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -233,6 +233,7 @@ def build_server(
 
     server = FastMCP(
         name,
+        log_level="WARNING",
         instructions=(
             "GitHub issues and pull requests. Every tool takes `repo` as "
             "'owner/name'. Responses are trimmed summaries; call get_issue or "
@@ -487,10 +488,6 @@ def build_server(
 
     server.github_client = gh  # type: ignore[attr-defined]
     return server
-
-
-def tool_names(server: FastMCP) -> Iterable[str]:  # pragma: no cover - debug helper
-    return (tool.name for tool in server._tool_manager.list_tools())
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -45,7 +45,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   (`sqlite.query`), converts MCP JSON Schema → Anthropic tool schema, routes calls back
   to the owning session, and exposes resource listing/reading. Nothing about the servers
   is hard-coded in the client.
-- [ ] **Phase 5 — Agent loop**: Anthropic tool-use loop over the discovered tool set —
+- [x] **Phase 5 — Agent loop**: Anthropic tool-use loop over the discovered tool set —
   adaptive thinking, effort control, per-turn token/cost tracking, iteration cap,
   tool errors fed back as `is_error` results. Injectable model client
   (`AnthropicClient` live vs `ScriptedClient` offline). CLI: `ask`, `tools`, `resources`,

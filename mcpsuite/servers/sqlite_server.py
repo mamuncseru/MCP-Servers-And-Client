@@ -243,6 +243,7 @@ def build_server(
 
     server = FastMCP(
         name,
+        log_level="WARNING",
         instructions=(
             f"Read-only SQLite access to {path.name}. Read the schema://tables and "
             "schema://table/{name} resources before writing SQL. Only single "

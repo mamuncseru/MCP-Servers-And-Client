@@ -135,6 +135,7 @@ def build_server(
 
     server = FastMCP(
         name,
+        log_level="WARNING",
         instructions=(
             f"Filesystem access confined to {sandbox.root.name}/. Paths are relative "
             "to the sandbox root; anything resolving outside it is rejected. "
