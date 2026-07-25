@@ -53,7 +53,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
 - [x] **Phase 6 — Offline demo**: end-to-end run against all three servers with a scripted
   model and a seeded SQLite DB + fixture GitHub transport + temp sandbox — proves the
   whole pipeline with no API key and no network.
-- [ ] **Phase 7 — README + protocol docs**: the handshake documented with real captured
+- [x] **Phase 7 — README + protocol docs**: the handshake documented with real captured
   JSON-RPC frames, server/tool reference, security notes on each enforcement layer,
   final full test pass.
 
