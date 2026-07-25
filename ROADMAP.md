@@ -34,7 +34,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   `get_pull_request_files`, `search_issues`. `GITHUB_TOKEN` auth, pagination, rate-limit
   surfacing, write tools gated behind an explicit `--allow-writes` flag. Injectable
   `httpx` transport so the whole surface is testable offline against recorded fixtures.
-- [ ] **Phase 3 — Filesystem server**: sandbox root enforced by resolving every incoming
+- [x] **Phase 3 — Filesystem server**: sandbox root enforced by resolving every incoming
   path (`realpath`) and re-checking containment after resolution — defeats `..`,
   symlinks, and absolute paths. Tools `read_file`, `write_file`, `list_directory`,
   `search_files`, `file_info`; `file://` resources for sandboxed reads; `--read-only`
