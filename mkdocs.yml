@@ -1,0 +1,96 @@
+site_name: MCP Servers and Client
+site_description: >-
+  Three Model Context Protocol servers (SQLite, GitHub, sandboxed filesystem)
+  and a client agent that discovers all of their tools and resources at runtime.
+site_url: https://mamuncseru.github.io/MCP-Servers-And-Client/
+repo_url: https://github.com/mamuncseru/MCP-Servers-And-Client
+repo_name: mamuncseru/MCP-Servers-And-Client
+edit_uri: ""
+copyright: Research project
+
+theme:
+  name: material
+  custom_dir: overrides
+  palette:
+    - scheme: default
+      primary: light blue
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: light blue
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mamuncseru/MCP-Servers-And-Client
+  generator: false
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - End-to-End Guide: end-to-end.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - "01 · SQLite server & read-only layers": tutorials/sqlite-server.md
+      - "02 · Sandboxed filesystem & escapes": tutorials/filesystem-sandbox.md
+      - "03 · Multi-server discovery with ServerHub": tutorials/server-hub.md
+      - "04 · Running the agent loop offline": tutorials/offline-agent.md
+  - Concepts: concepts.md
+  - Guides:
+      - Protocol handshake & wire frames: guides/protocol-handshake.md
+      - Configuration & custom servers: guides/configuration.md
+      - Live Claude & GitHub runs: guides/live-runs.md
+  - Results: results.md
+  - Roadmap: roadmap.md
+  - Source ↗: https://github.com/mamuncseru/MCP-Servers-And-Client

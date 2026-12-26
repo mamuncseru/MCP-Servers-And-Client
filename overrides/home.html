@@ -1,0 +1,239 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">Model Context Protocol</span>
+      <h1>Three MCP servers and a client,<br><em>discovered at runtime.</em></h1>
+      <p class="ag-hero__sub">
+        A read-only SQLite server, a trimmed GitHub issues/PR server, and a
+        symlink-safe sandboxed filesystem server — wired to a client agent that
+        knows where servers live, never what they expose. Everything runs
+        offline with no API key and no network.
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="guides/protocol-handshake/" class="ag-btn ag-btn--outline">Read the handshake</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">python examples/offline_demo.py · MCP 2025-11-25</span>
+        </div>
+<pre><span class="cm"># 1. handshake &amp; discovery (3 servers, 16 tools, 5 resources)</span>
+<span class="kw">sqlite</span>      v1.28.1  capabilities=[prompts, resources, tools]
+<span class="kw">github</span>      v1.28.1  capabilities=[prompts, resources, tools]
+<span class="kw">filesystem</span>  v1.28.1  capabilities=[prompts, resources, tools]
+
+<span class="cm"># 2. agent run: real MCP calls + deliberate boundary probes</span>
+<span class="hl"> 2. sqlite__query          <span class="ok">[ok 1ms]</span>  2 pending orders found</span><span class="lo"> 3. sqlite__query DELETE   <span class="bad">[ERROR]</span>   this server is read-only</span> 4. github__list_issues    <span class="ok">[ok 2ms]</span>  issue #412 (open)
+<span class="lo"> 6. filesystem__read_file  <span class="bad">[ERROR]</span>   path escapes the sandbox</span><span class="hl"> 9. filesystem__write_file <span class="ok">[ok 1ms]</span>  reports/pending-orders.md</span>
+<span class="cm"># 8 model turns · 9 tool calls · 2 refused · 145 tests pass</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE QUESTION
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">The question</div>
+    <h2>What does MCP actually require from both ends?</h2>
+    <div class="ag-question">
+      What must a server implement so its boundaries hold under adversarial tool
+      calls, and what must a client do before it can safely route a single tool
+      without hard-coding any server's schema?
+    </div>
+    <p class="ag-section__desc">
+      This repository builds the protocol from both sides: three standalone
+      <code>FastMCP</code> servers (SQLite, GitHub, and a sandboxed filesystem)
+      paired with <code>ServerHub</code> and <code>MCPAgent</code>. The client
+      speaks JSON-RPC 2.0 over stdio or in-memory streams, negotiates protocol
+      versions and capabilities, namespaces every discovered tool as
+      <code>server__tool</code>, and feeds tool refusals back as
+      <code>is_error: true</code> results rather than transport crashes.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Four architectural guarantees, verified by tests</h2>
+    <p class="ag-section__desc">
+      Each server isolates one real failure mode of agentic tool use, and the
+      client treats every server as an opaque capability provider.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">🛡️</div>
+        <h3>Three-layer read-only SQLite</h3>
+        <p>Enforced by URI <code>mode=ro</code>, <code>PRAGMA query_only = ON</code>,
+          and <code>guard_sql()</code>, which scrubs comments and string literals
+          before rejecting stacked queries and <code>WITH … DELETE</code>.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">📦</div>
+        <h3>Post-resolution sandboxing</h3>
+        <p><code>Sandbox.resolve()</code> rejects NUL bytes, handles absolute
+          paths explicitly, resolves symlinks via <code>Path.resolve()</code>,
+          and checks containment <em>after</em> resolution.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🔐</div>
+        <h3>Write-gating by registration</h3>
+        <p>On the GitHub server, <code>create_issue</code> and
+          <code>comment_on_issue</code> are only registered with
+          <code>--allow-writes</code>. Undiscovered tools give the model no
+          write surface at all.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🔌</div>
+        <h3>Zero hard-coded tools</h3>
+        <p><code>ServerHub</code> discovers tools, resources, and templates from
+          <code>initialize</code> and capability-gated list calls, generating
+          the agent's system prompt and Anthropic tool schemas at runtime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   FINDINGS / VERIFICATION NUMBERS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">What the implementation covers</div>
+    <h2>Verified end-to-end, completely offline</h2>
+    <p class="ag-section__desc">
+      Every server, handshake, escape attempt, and agent loop runs offline over
+      in-memory MCP streams or real stdio subprocesses. See the
+      <a href="results/">verification &amp; demo results</a> page for full details.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">3 <small>servers</small></div>
+        <h3>SQLite, GitHub, Filesystem</h3>
+        <p>Each server exposes both MCP <em>resources</em> and <em>tools</em>
+          with protocol-level <code>instructions</code> and distinct safety
+          boundaries.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">16 <small>+ 2 opt-in</small></div>
+        <h3>Discovered tools &amp; 5 resources</h3>
+        <p>4 SQLite tools, 7 read-only GitHub tools (plus 2 write tools behind
+          <code>--allow-writes</code>), and 5 filesystem tools (4 with
+          <code>--read-only</code>).</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">145 <small>tests</small></div>
+        <h3>Passing in ~6 seconds</h3>
+        <p>Covers SQL injection and CTE writes, traversal and symlink escapes,
+          GitHub pagination and 401/404/403 rate limits, hub routing, and
+          real stdio subprocesses.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">2 / 2 <small>refused</small></div>
+        <h3>Boundaries held in demo</h3>
+        <p>The offline agent deliberately attempts a SQLite <code>DELETE</code>
+          and a <code>../../etc/passwd</code> read; both return
+          <code>is_error: true</code> and leave state intact.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs locally with no API key and no network access.</p>
+    <div class="ag-grid">
+      <a href="tutorials/sqlite-server/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>SQLite server &amp; read-only layers</h3></div>
+        <div class="ag-tut__body">
+          <p>Seed the demo database, inspect <code>schema://</code> resources,
+            run parameterised queries, and test <code>guard_sql()</code> against
+            CTE writes and stacked statements.</p>
+          <div class="ag-tags"><span class="ag-tag">SQLite</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/filesystem-sandbox/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Sandboxed filesystem &amp; escapes</h3></div>
+        <div class="ag-tut__body">
+          <p>Test <code>Sandbox.resolve()</code> against <code>..</code>
+            traversal, absolute paths, and symlink escapes, and learn why file
+            reads use tools instead of resource templates.</p>
+          <div class="ag-tags"><span class="ag-tag">Security</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/server-hub/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Multi-server discovery with ServerHub</h3></div>
+        <div class="ag-tut__body">
+          <p>Connect all three servers at once, inspect the negotiated handshake
+            and capabilities, and see how MCP schemas become Anthropic tool
+            definitions.</p>
+          <div class="ag-tags"><span class="ag-tag">Client</span><span class="ag-tag">Discovery</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/offline-agent/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>Running the agent loop offline</h3></div>
+        <div class="ag-tut__body">
+          <p>Drive <code>MCPAgent</code> with <code>ScriptedClient</code>, pin
+            MCP resources into context, and inspect how tool refusals flow back
+            to the model.</p>
+          <div class="ag-tags"><span class="ag-tag">Agent</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to offline demo in two minutes</h2>
+    <p class="ag-section__desc">No API key, no GitHub token, and no network required.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/MCP-Servers-And-Client.git</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>python3.11 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Verify</h4>
+        <p><code>.venv/bin/python -m pytest -q</code>, 145 offline tests</p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Run the demo</h4>
+        <p><code>.venv/bin/python examples/offline_demo.py</code>, full 3-server pipeline</p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}
